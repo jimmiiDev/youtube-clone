@@ -1,3 +1,5 @@
+import {randomUUID} from "node:crypto";
+import path from "node:path";
 import multer from "multer";
 
 const storage = multer.diskStorage({
@@ -5,7 +7,7 @@ const storage = multer.diskStorage({
     cb(null, "./public/temp");
   },
   filename: (req, file, cb) => {
-    cb(null, file.originalname);
+    cb(null, `${randomUUID()}${path.extname(file.originalname)}`);
   },
 });
 

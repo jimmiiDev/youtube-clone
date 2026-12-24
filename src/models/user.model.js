@@ -1,3 +1,4 @@
+import {randomUUID} from "node:crypto";
 import mongoose, {Schema} from "mongoose";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -22,7 +23,6 @@ const userSchema = new Schema(
     fullName: {
       type: String,
       required: true,
-      unique: true,
       trim: true,
       index: true,
     },
@@ -49,6 +49,14 @@ const userSchema = new Schema(
   },
   {
     timestamps: true,
+    // Never send private fields in a response.
+    toJSON: {
+      transform: (_doc, ret) => {
+        delete ret.password;
+        delete ret.refreshToken;
+        return ret;
+      },
+    },
   }
 );
 
@@ -84,6 +92,8 @@ userSchema.methods.generateRefreshToken = function () {
     process.env.REFRESH_TOKEN_SECRET,
     {
       expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
+      // Two tokens issued in the same second must still differ.
+      jwtid: randomUUID(),
     }
   );
 };
